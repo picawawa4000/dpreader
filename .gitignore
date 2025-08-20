@@ -1,0 +1,6 @@
+# binaries (macOS)
+main
+*.dSYM
+
+# external libraries (currently only https://github.com/nlohmann/json)
+include
