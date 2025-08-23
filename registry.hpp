@@ -25,6 +25,7 @@ struct RegistryManager {
     std::unique_ptr<Registry<DimensionType>> dimension_type = std::make_unique<Registry<DimensionType>>();
     std::unique_ptr<Registry<Noise>> noise = std::make_unique<Registry<Noise>>();
     std::unique_ptr<Registry<NoiseSettings>> noise_settings = std::make_unique<Registry<NoiseSettings>>();
+    std::unique_ptr<Registry<PlacedFeature>> placed_feature = std::make_unique<Registry<PlacedFeature>>();
     std::unique_ptr<Registry<WorldPreset>> world_preset = std::make_unique<Registry<WorldPreset>>();
     std::unique_ptr<Registry<FlatLevelGeneratorPreset>> flat_level_generator_preset = std::make_unique<Registry<FlatLevelGeneratorPreset>>();
     std::unique_ptr<Registry<MNBSPL>> multi_noise_biome_source_parameter_list = std::make_unique<Registry<MNBSPL>>();
@@ -44,6 +45,7 @@ private:
         if (!std::filesystem::exists(path)) return;
         for (const auto& entry : std::filesystem::directory_iterator(path)) {
             if (!entry.is_regular_file()) continue;
+            //std::cout << "reading file " << entry << std::endl;
             std::ifstream f(entry.path());
             if (!f.is_open()) {
                 std::cerr << "error opening file " + entry.path().string() + "; skipping..." << std::endl;
@@ -92,7 +94,7 @@ private:
         // density_function
         this->load_registry(this->noise.get(), "noise");
         this->load_registry(this->noise_settings.get(), "noise_settings");
-        // placed_feature
+        this->load_registry(this->placed_feature.get(), "placed_feature");
         // processor_list
         // structure
         // structure_set

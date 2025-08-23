@@ -1,14 +1,202 @@
 #ifndef FEATURE_TYPES_HPP
 #define FEATURE_TYPES_HPP
 
+#include <iostream>
+
 #include "../include/nlohmann/json.hpp"
 
 #include "common.hpp"
 #include "processor_list.hpp"
 
-struct PlacedFeature {};
-void to_json(nlohmann::json& j, const PlacedFeature& v) {}
-void from_json(const nlohmann::json& j, PlacedFeature& v) {}
+// juggling all of these types is the strangest thing I have done in a long time
+
+namespace detail {
+    // same as above; keep this non-abstract
+    struct ConfiguredFeature$Base {};
+}
+struct ConfiguredFeature { std::string type; /* TODO: this should be a unique_ptr */ std::shared_ptr<detail::ConfiguredFeature$Base> extra; };
+void to_json(nlohmann::json& j, const ConfiguredFeature& v);
+void from_json(const nlohmann::json& j, ConfiguredFeature& v);
+
+namespace detail {
+    struct PlacementModifier {
+        virtual ~PlacementModifier() = default;
+        virtual const char* get_typename() const = 0;
+    };
+    struct PlacementModifier$Biome : public PlacementModifier {
+        const char* get_typename() const override { return "biome"; }
+    };
+    void to_json(nlohmann::json&, const PlacementModifier$Biome&) {}
+    void from_json(const nlohmann::json&, PlacementModifier$Biome&) {}
+    struct PlacementModifier$BlockPredicateFilter : public PlacementModifier {
+        BlockPredicate predicate;
+        const char* get_typename() const override { return "block_predicate_filter"; }
+    };
+    struct PlacementModifier$CarvingMask : public PlacementModifier {
+        std::string step;
+        const char* get_typename() const override { return "carving_mask"; }
+    };
+    struct PlacementModifier$Count : public PlacementModifier {
+        IntProvider count;
+        const char* get_typename() const override { return "count"; }
+    };
+    struct PlacementModifier$CountOnEveryLayer : public PlacementModifier {
+        IntProvider count;
+        const char* get_typename() const override { return "count_on_every_layer"; }
+    };
+    struct PlacementModifier$EnvironmentScan : public PlacementModifier {
+        std::string direction_of_search;
+        int32_t max_steps;
+        BlockPredicate target_condition;
+        std::optional<BlockPredicate> allowed_search_condition;
+        const char* get_typename() const override { return "environment_scan"; }
+    };
+    struct PlacementModifier$FixedPlacement : public PlacementModifier {
+        std::vector<std::array<int32_t, 3>> positions;
+        const char* get_typename() const override { return "fixed_placement"; }
+    };
+    struct PlacementModifier$HeightRange : public PlacementModifier {
+        HeightProvider height;
+        const char* get_typename() const override { return "height_range"; }
+    };
+    struct PlacementModifier$Heightmap : public PlacementModifier {
+        std::string heightmap;
+        const char* get_typename() const override { return "heightmap"; }
+    };
+    struct PlacementModifier$InSquare : public PlacementModifier {
+        const char* get_typename() const override { return "in_square"; }
+    };
+    void to_json(nlohmann::json&, const PlacementModifier$InSquare&) {}
+    void from_json(const nlohmann::json&, PlacementModifier$InSquare&) {}
+    struct PlacementModifier$NoiseBasedCount : public PlacementModifier {
+        double noise_factor, noise_offset = 0;
+        int32_t noise_to_count_ratio;
+        const char* get_typename() const override { return "noise_based_count"; }
+    };
+    struct PlacementModifier$NoiseThresholdCount : public PlacementModifier {
+        double noise_level;
+        int32_t below_noise, above_noise;
+        const char* get_typename() const override { return "noise_threshold_count"; }
+    };
+    struct PlacementModifier$RandomOffset : public PlacementModifier {
+        IntProvider xz_spread, y_spread;
+        const char* get_typename() const override { return "random_offset"; }
+    };
+    struct PlacementModifier$RarityFilter : public PlacementModifier {
+        int32_t chance;
+        const char* get_typename() const override { return "rarity_filter"; }
+    };
+    struct PlacementModifier$SurfaceRelativeThresholdFilter : public PlacementModifier {
+        std::string heightmap;
+        int32_t min_inclusive = std::numeric_limits<int32_t>::min(), max_inclusive = std::numeric_limits<int32_t>::max();
+        const char* get_typename() const override { return "surface_relative_threshold_filter"; }
+    };
+    struct PlacementModifier$SurfaceWaterDepthFilter : public PlacementModifier {
+        int32_t max_water_depth;
+        const char* get_typename() const override { return "surface_water_depth_filter"; }
+    };
+
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$BlockPredicateFilter, predicate)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$CarvingMask, step)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$Count, count)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$CountOnEveryLayer, count)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(PlacementModifier$EnvironmentScan, direction_of_search, max_steps, target_condition, allowed_search_condition)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$FixedPlacement, positions)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$HeightRange, height)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$Heightmap, heightmap)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$NoiseBasedCount, noise_factor, noise_offset, noise_to_count_ratio)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$NoiseThresholdCount, noise_level, below_noise, above_noise)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$RandomOffset, xz_spread, y_spread)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$RarityFilter, chance)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(PlacementModifier$SurfaceRelativeThresholdFilter, heightmap, min_inclusive, max_inclusive)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlacementModifier$SurfaceWaterDepthFilter, max_water_depth)
+};
+struct PlacedFeature {
+    /// TODO: these should all be unique_ptrs
+    detail::StringOr<ConfiguredFeature> feature;
+    std::vector<std::shared_ptr<detail::PlacementModifier>> placement;
+};
+void to_json(nlohmann::json& j, const PlacedFeature& v) {
+    j["feature"] = v.feature;
+    nlohmann::json modifiers = {{}};
+    for (const std::shared_ptr<detail::PlacementModifier>& modifier : v.placement) {
+        nlohmann::json modifier_j{};
+        std::string type = modifier->get_typename();
+        if (type == "block_predicate_filter") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$BlockPredicateFilter*>(modifier.get());
+        } else if (type == "carving_mask") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$CarvingMask*>(modifier.get());
+        } else if (type == "count") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$Count*>(modifier.get());
+        } else if (type == "count_on_every_layer") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$CountOnEveryLayer*>(modifier.get());
+        } else if (type == "environment_scan") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$EnvironmentScan*>(modifier.get());
+        } else if (type == "fixed_placement") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$FixedPlacement*>(modifier.get());
+        } else if (type == "heightmap") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$Heightmap*>(modifier.get());
+        } else if (type == "height_range") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$HeightRange*>(modifier.get());
+        } else if (type == "noise_based_count") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$NoiseBasedCount*>(modifier.get());
+        } else if (type == "noise_threshold_count") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$NoiseThresholdCount*>(modifier.get());
+        } else if (type == "random_offset") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$RandomOffset*>(modifier.get());
+        } else if (type == "rarity_filter") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$RarityFilter*>(modifier.get());
+        } else if (type == "surface_relative_threshold_filter") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$SurfaceRelativeThresholdFilter*>(modifier.get());
+        } else if (type == "surface_water_depth_filter") {
+            modifier_j = *reinterpret_cast<detail::PlacementModifier$SurfaceWaterDepthFilter*>(modifier.get());
+        } else throw std::runtime_error("Error in serialization of PlacedFeature: unknown type name " + type);
+        modifier_j["type"] = type;
+    }
+    j["placement"] = modifiers;
+}
+void from_json(const nlohmann::json& j, PlacedFeature& v) {
+    v.feature = j.at("feature");
+    v.placement.reserve(j.size());
+    for (const nlohmann::json& placement : j.at("placement")) {
+        std::cout << std::setw(4) << placement << std::endl;
+        std::string type = placement.at("type").get<std::string>();
+        checkns(type);
+        if (type == "biome") {
+            v.placement.emplace_back(new detail::PlacementModifier$Biome());
+        } else if (type == "block_predicate_filter") {
+            v.placement.emplace_back(new detail::PlacementModifier$BlockPredicateFilter(std::move(placement.get<detail::PlacementModifier$BlockPredicateFilter>())));
+        } else if (type == "carving_mask") {
+            v.placement.emplace_back(new detail::PlacementModifier$CarvingMask(std::move(placement.get<detail::PlacementModifier$CarvingMask>())));
+        } else if (type == "count") {
+            v.placement.emplace_back(new detail::PlacementModifier$Count(std::move(placement.get<detail::PlacementModifier$Count>())));
+        } else if (type == "count_on_every_layer") {
+            v.placement.emplace_back(new detail::PlacementModifier$CountOnEveryLayer(std::move(placement.get<detail::PlacementModifier$CountOnEveryLayer>())));
+        } else if (type == "environment_scan") {
+            v.placement.emplace_back(new detail::PlacementModifier$EnvironmentScan(std::move(placement.get<detail::PlacementModifier$EnvironmentScan>())));
+        } else if (type == "fixed_placement") {
+            v.placement.emplace_back(new detail::PlacementModifier$FixedPlacement(std::move(placement.get<detail::PlacementModifier$FixedPlacement>())));
+        } else if (type == "height_range") {
+            v.placement.emplace_back(new detail::PlacementModifier$HeightRange(std::move(placement.get<detail::PlacementModifier$HeightRange>())));
+        } else if (type == "heightmap") {
+            v.placement.emplace_back(new detail::PlacementModifier$Heightmap(std::move(placement.get<detail::PlacementModifier$Heightmap>())));
+        } else if (type == "in_square") {
+            v.placement.emplace_back(new detail::PlacementModifier$InSquare());
+        } else if (type == "noise_based_count") {
+            v.placement.emplace_back(new detail::PlacementModifier$NoiseBasedCount(std::move(placement.get<detail::PlacementModifier$NoiseBasedCount>())));
+        } else if (type == "noise_threshold_count") {
+            v.placement.emplace_back(new detail::PlacementModifier$NoiseThresholdCount(std::move(placement.get<detail::PlacementModifier$NoiseThresholdCount>())));
+        } else if (type == "random_offset") {
+            v.placement.emplace_back(new detail::PlacementModifier$RandomOffset(std::move(placement.get<detail::PlacementModifier$RandomOffset>())));
+        } else if (type == "rarity_filter") {
+            v.placement.emplace_back(new detail::PlacementModifier$RarityFilter(std::move(placement.get<detail::PlacementModifier$RarityFilter>())));
+        } else if (type == "surface_relative_threshold_filter") {
+            v.placement.emplace_back(new detail::PlacementModifier$SurfaceRelativeThresholdFilter(std::move(placement.get<detail::PlacementModifier$SurfaceRelativeThresholdFilter>())));
+        } else if (type == "surface_water_depth_filter") {
+            v.placement.emplace_back(new detail::PlacementModifier$SurfaceWaterDepthFilter(std::move(placement.get<detail::PlacementModifier$SurfaceWaterDepthFilter>())));
+        } else throw std::runtime_error("Error in deserialization of PlacedFeature: unknown type name " + type);
+    }
+}
 
 namespace detail {
     /// TODO:
@@ -334,8 +522,6 @@ namespace detail {
         NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RootPlacer, root_provider, trunk_offset_y, above_root_placement, mangrove_root_placement)
     };
 
-    // same as above; keep this non-abstract
-    struct ConfiguredFeature$Base {};
     struct ConfiguredFeature$BasaltColumns : public ConfiguredFeature$Base { IntProvider reach, height; };
     struct ConfiguredFeature$BlockColumn$Layer {
         IntProvider height;
@@ -475,8 +661,8 @@ namespace detail {
         j["default"] = v.default_feature;
     }
     void from_json(const nlohmann::json& j, ConfiguredFeature$RandomSelector& v) {
-        v.features = j["features"].get<std::vector<ConfiguredFeature$RandomSelector$Entry>>();
-        v.default_feature = j["default"].get<StringOr<PlacedFeature>>();
+        v.features = j.at("features").get<std::vector<ConfiguredFeature$RandomSelector$Entry>>();
+        v.default_feature = j.at("default").get<StringOr<PlacedFeature>>();
     }
     struct ConfiguredFeature$ReplaceSingleBlock : public ConfiguredFeature$Base { std::vector<ConfiguredFeature$Target> targets; };
     struct ConfiguredFeature$RootSystem : public ConfiguredFeature$Base {
@@ -505,10 +691,11 @@ namespace detail {
         }
     }
     void from_json(const nlohmann::json& j, ConfiguredFeature$SimpleRandomSelector& v) {
-        if (j.is_string() || j.is_object()) {
-            v.features = j.get<StringOr<PlacedFeature>>();
+        nlohmann::json features = j.at("features");
+        if (features.is_string() || features.is_object()) {
+            v.features = features.get<StringOr<PlacedFeature>>();
         } else {
-            v.features = j.get<std::vector<StringOr<PlacedFeature>>>();
+            v.features = features.get<std::vector<StringOr<PlacedFeature>>>();
         }
     }
     struct ConfiguredFeature$SingleBlockState : public ConfiguredFeature$Base { BlockState state; };
@@ -564,7 +751,7 @@ namespace detail {
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$EndSpike$Spike, centerX, centerZ, radius, height, guarded)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ConfiguredFeature$EndSpike, crystal_invulnerable, crystal_beam_target, spikes)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$FillLayer, state, height)
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$Flower, tries, xz_spread, y_spread, feature)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ConfiguredFeature$Flower, tries, xz_spread, y_spread, feature)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$FallenTree, trunk_provider, log_length, log_decorators, stump_decorators)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$Fossil, fossil_structures, overlay_structures, fossil_processors, overlay_processors, max_empty_corners_allowed)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$Geode$Blocks, filling_provider, inner_layer_provider, alternate_inner_layer_provider, middle_layer_provider, outer_layer_provider, inner_placements, cannot_replace, invalid_blocks)
@@ -591,14 +778,12 @@ namespace detail {
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$SimpleBlock, to_place)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$SimpleRandomSelector, features)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$SingleBlockState, state)
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$SpringFeature, state, rock_count, hole_count, requires_block_below, valid_blocks)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ConfiguredFeature$SpringFeature, state, rock_count, hole_count, requires_block_below, valid_blocks)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ConfiguredFeature$Tree, ignore_vines, force_dirt, dirt_provider, trunk_provider, foliage_provider, minimum_size, trunk_placer, foliage_placer, root_placer, decorators)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$TwistingVines, spread_width, spread_height, max_height)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$UnderwaterMagma, floor_search_range, placement_radius_around_floor, placement_probability_per_valid_position)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ConfiguredFeature$VegetationPatch, surface, depth, vertical_range, extra_bottom_block_chance, extra_edge_column_chance, vegetation_chance, xz_radius, replaceable, ground_state, vegetation_feature)
 }
-
-struct ConfiguredFeature { std::string type; /* TODO: this should be a unique_ptr */ std::shared_ptr<detail::ConfiguredFeature$Base> extra; };
 void to_json(nlohmann::json& j, const ConfiguredFeature& v) {
     nlohmann::json& config = j["config"];
     if (v.type == "basalt_columns") {
@@ -677,13 +862,12 @@ void to_json(nlohmann::json& j, const ConfiguredFeature& v) {
         config = *reinterpret_cast<detail::ConfiguredFeature$UnderwaterMagma*>(v.extra.get());
     } else if (v.type == "vegetation_patch") {
         config = *reinterpret_cast<detail::ConfiguredFeature$VegetationPatch*>(v.extra.get());
-    }
+    } // add the rest of the types and then throw an error
     j["type"] = v.type;
 }
 void from_json(const nlohmann::json& j, ConfiguredFeature& v) {
     v.type = j.at("type").get<std::string>();
-    // remove default namespace
-    if (v.type.substr(0, 10) == "minecraft:") v.type = v.type.substr(10);
+    checkns(v.type);
     /// TODO: this can probably be made more efficient by making the unique_ptr own the pointer to extra
     if (v.type == "basalt_columns") {
         std::unique_ptr<detail::ConfiguredFeature$BasaltColumns> extra = std::make_unique<detail::ConfiguredFeature$BasaltColumns>();
@@ -721,7 +905,7 @@ void from_json(const nlohmann::json& j, ConfiguredFeature& v) {
         std::unique_ptr<detail::ConfiguredFeature$FillLayer> extra = std::make_unique<detail::ConfiguredFeature$FillLayer>();
         j.at("config").get_to(*extra);
         v.extra = std::move(extra);
-    } else if (v.type == "flower") {
+    } else if (v.type == "flower" || v.type == "random_patch") {
         std::unique_ptr<detail::ConfiguredFeature$Flower> extra = std::make_unique<detail::ConfiguredFeature$Flower>();
         j.at("config").get_to(*extra);
         v.extra = std::move(extra);

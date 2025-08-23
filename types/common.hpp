@@ -5,6 +5,12 @@
 
 #include "../include/nlohmann/json.hpp"
 
+/// @brief Removes the default `minecraft:` namespace, if present.
+/// TODO: this can be more efficient
+inline void checkns(std::string& type) {
+    if (type.substr(0, 10) == "minecraft:") type = type.substr(10);
+}
+
 /// TODO: rework Properties to be more like item components
 struct BlockState { std::string Name; std::map<std::string, std::string> Properties = {}; };
 struct SoundEvent { std::string sound_id; float range; };
@@ -379,8 +385,7 @@ void to_json(nlohmann::json& j, const BlockPredicate& v) {
 }
 void from_json(const nlohmann::json& j, BlockPredicate& v) {
     std::string type = j.at("type").get<std::string>();
-    // remove minecraft namespace
-    if (type.substr(0, 10) == "minecraft:") type = type.substr(10);
+    checkns(type);
     if (type == "true") {
         v.predicate = std::make_unique<detail::BlockPredicate$True>();
     } else if (type == "all_of") {
@@ -518,8 +523,7 @@ void to_json(nlohmann::json& j, const Particle& v) {
 }
 void from_json(const nlohmann::json& j, Particle& v) {
     v.type = j.at("type").get<std::string>();
-    // remove minecraft namespace
-    if (v.type.substr(0, 10) == "minecraft:") v.type = v.type.substr(10);
+    checkns(v.type);
     if (v.type == "block" || v.type == "block_crumble" || v.type == "block_marker" || v.type == "dust_pillar" || v.type == "falling_dust") {
         auto data = j.get<detail::Particle$Block>();
         v.config = std::unique_ptr<detail::Particle$Block>(&data);
