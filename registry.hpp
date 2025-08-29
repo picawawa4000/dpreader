@@ -13,11 +13,29 @@
 #include "types/feature.hpp"
 #include "types/noise.hpp"
 #include "types/preset.hpp"
+#include "types/variant.hpp"
 
 template <typename T>
 using Registry = std::unordered_map<std::string, T>;
 
+/// TODO: make this a singleton??
 struct RegistryManager {
+    std::unique_ptr<Registry<BannerPattern>> banner_pattern = std::make_unique<Registry<BannerPattern>>();
+    std::unique_ptr<Registry<MobVariant$WithAssetId>> cat_variant = std::make_unique<Registry<MobVariant$WithAssetId>>();
+    std::unique_ptr<Registry<ChatType>> chat_type = std::make_unique<Registry<ChatType>>();
+    std::unique_ptr<Registry<MobVariant$WithModel>> chicken_variant = std::make_unique<Registry<MobVariant$WithModel>>();
+    std::unique_ptr<Registry<MobVariant$WithModel>> cow_variant = std::make_unique<Registry<MobVariant$WithModel>>();
+    std::unique_ptr<Registry<DamageType>> damage_type = std::make_unique<Registry<DamageType>>();
+    std::unique_ptr<Registry<MobVariant$WithAssetId>> frog_variant = std::make_unique<Registry<MobVariant$WithAssetId>>();
+    std::unique_ptr<Registry<Instrument>> instrument = std::make_unique<Registry<Instrument>>();
+    std::unique_ptr<Registry<JukeboxSong>> jukebox_song = std::make_unique<Registry<JukeboxSong>>();
+    std::unique_ptr<Registry<PaintingVariant>> painting_variant = std::make_unique<Registry<PaintingVariant>>();
+    std::unique_ptr<Registry<MobVariant$WithModel>> pig_variant = std::make_unique<Registry<MobVariant$WithModel>>();
+    std::unique_ptr<Registry<TrimMaterial>> trim_material = std::make_unique<Registry<TrimMaterial>>();
+    std::unique_ptr<Registry<TrimPattern>> trim_pattern = std::make_unique<Registry<TrimPattern>>();
+    std::unique_ptr<Registry<WolfSoundVariant>> wolf_sound_variant = std::make_unique<Registry<WolfSoundVariant>>();
+    std::unique_ptr<Registry<MobVariant$Wolf>> wolf_variant = std::make_unique<Registry<MobVariant$Wolf>>();
+
     std::unique_ptr<Registry<Biome>> biome = std::make_unique<Registry<Biome>>();
     std::unique_ptr<Registry<ConfiguredCarver>> configured_carver = std::make_unique<Registry<ConfiguredCarver>>();
     std::unique_ptr<Registry<ConfiguredFeature>> configured_feature = std::make_unique<Registry<ConfiguredFeature>>();
@@ -60,32 +78,33 @@ private:
         this->ns = *--nsroot.end();
         this->root = nsroot;
         // advancement
-        // banner_pattern
-        // chat_type
-        // chicken_variant
-        // cow_variant
-        // damage_type
+        this->load_registry(this->banner_pattern.get(), "banner_pattern");
+        this->load_registry(this->cat_variant.get(), "cat_variant");
+        this->load_registry(this->chat_type.get(), "chat_type");
+        this->load_registry(this->chicken_variant.get(), "chicken_variant");
+        this->load_registry(this->cow_variant.get(), "cow_variant");
+        this->load_registry(this->damage_type.get(), "damage_type");
         // dialog
         this->load_registry(this->dimension.get(), "dimension");
         this->load_registry(this->dimension_type.get(), "dimension_type");
         // enchantment
         // enchantment_provider
-        // frog_variant
-        // instrument
+        this->load_registry(this->frog_variant.get(), "frog_variant");
+        this->load_registry(this->instrument.get(), "instrument");
         // item_modifier
-        // jukebox_song
+        this->load_registry(this->jukebox_song.get(), "jukebox_song");
         // loot_table
-        // painting_variant
-        // pig_variant
+        this->load_registry(this->painting_variant.get(), "painting_variant");
+        this->load_registry(this->pig_variant.get(), "pig_variant");
         // predicate
         // recipe
-        // test_environment
-        // test_instance
+        // test_environment // variant.hpp (?)
+        // test_instance // variant.hpp (?)
         // trial_spawner
-        // trim_material
-        // trim_pattern
-        // wolf_sound_variant
-        // wolf_variant
+        this->load_registry(this->trim_material.get(), "trim_material");
+        this->load_registry(this->trim_pattern.get(), "trim_pattern");
+        this->load_registry(this->wolf_sound_variant.get(), "wolf_sound_variant");
+        this->load_registry(this->wolf_variant.get(), "wolf_variant");
 
         this->root = nsroot / "worldgen";
         this->load_registry(this->biome.get(), "biome");

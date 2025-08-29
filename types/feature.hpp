@@ -1,8 +1,6 @@
 #ifndef FEATURE_TYPES_HPP
 #define FEATURE_TYPES_HPP
 
-#include <iostream>
-
 #include "../include/nlohmann/json.hpp"
 
 #include "common.hpp"
@@ -159,7 +157,6 @@ void from_json(const nlohmann::json& j, PlacedFeature& v) {
     v.feature = j.at("feature");
     v.placement.reserve(j.size());
     for (const nlohmann::json& placement : j.at("placement")) {
-        std::cout << std::setw(4) << placement << std::endl;
         std::string type = placement.at("type").get<std::string>();
         checkns(type);
         if (type == "biome") {

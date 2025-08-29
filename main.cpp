@@ -16,7 +16,7 @@ int main() {
     std::filesystem::path dproot = "/Users/owenk/yarn-1.21.7";
     RegistryManager manager;
     manager.load(dproot);
-    print_keys(manager.placed_feature.get());
+    print_keys(manager.painting_variant.get());
 
     return 0;
 }

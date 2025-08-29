@@ -52,6 +52,26 @@ namespace detail {
         } else throw std::runtime_error((std::string)"type mismatch: expecting object or array or number, got " + json.type_name());
     }
 
+    struct DoubleMinAndMax { double min, max; };
+    void to_json(nlohmann::json& j, const DoubleMinAndMax& v) {
+        if (v.max == std::numeric_limits<double>::quiet_NaN()) j = v.min;
+        else {
+            j["min"] = v.min;
+            j["max"] = v.max;
+        }
+    }
+    void from_json(const nlohmann::json& j, DoubleMinAndMax& v) {
+        if (j.is_number()) {
+            v.min = j.get<double>();
+            v.max = std::numeric_limits<double>::quiet_NaN();
+        } else {
+            v.min = j.at("min").get<double>();
+            // may not contain max
+            if (j.contains("max")) v.max = j.at("max").get<double>();
+            else v.max = std::numeric_limits<double>::quiet_NaN();
+        }
+    }
+
     struct SoundEventOrId { std::variant<std::string, SoundEvent> data; };
     void to_json(nlohmann::json& j, const SoundEventOrId& v) {
         if (std::holds_alternative<std::string>(v.data)) {
@@ -555,5 +575,15 @@ void from_json(const nlohmann::json& j, Particle& v) {
         v.config = std::make_unique<detail::Particle$Base>();
     }
 }
+
+/// TODO: everything
+namespace detail {
+    struct TextComponent$Formatting {};
+    void to_json(nlohmann::json& j, const TextComponent$Formatting& v) {}
+    void from_json(const nlohmann::json& j, TextComponent$Formatting& v) {}
+};
+struct TextComponent {};
+void to_json(nlohmann::json& j, const TextComponent& v) {}
+void from_json(const nlohmann::json& j, TextComponent& v) {}
 
 #endif
