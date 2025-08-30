@@ -586,4 +586,9 @@ struct TextComponent {};
 void to_json(nlohmann::json& j, const TextComponent& v) {}
 void from_json(const nlohmann::json& j, TextComponent& v) {}
 
+/// TODO: everything
+struct Predicate {};
+void to_json(nlohmann::json& j, const Predicate& v) {}
+void from_json(const nlohmann::json& j, Predicate& v) {}
+
 #endif

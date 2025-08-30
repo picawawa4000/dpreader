@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <fstream>
+// for std::cerr
 #include <iostream>
 #include <memory>
 
@@ -63,10 +64,9 @@ private:
         if (!std::filesystem::exists(path)) return;
         for (const auto& entry : std::filesystem::directory_iterator(path)) {
             if (!entry.is_regular_file()) continue;
-            //std::cout << "reading file " << entry << std::endl;
             std::ifstream f(entry.path());
             if (!f.is_open()) {
-                std::cerr << "error opening file " + entry.path().string() + "; skipping..." << std::endl;
+                std::cerr << "Error opening file " + entry.path().string() + "; skipping..." << std::endl;
                 continue;
             }
             T& registry_entry = registry->operator[](this->ns + ":" + entry.path().stem().string());
