@@ -68,10 +68,30 @@ struct MobVariant$WithAssetId : public MobVariant {
 };
 NLOHMANN_DEFINE_DERIVED_TYPE_NON_INTRUSIVE(MobVariant$WithAssetId, MobVariant, asset_id)
 
+struct MobVariant$Cat : public MobVariant$WithAssetId {};
+void to_json(nlohmann::json& j, const MobVariant$Cat& v) { nlohmann::to_json(j, static_cast<const MobVariant$WithAssetId&>(v)); }
+void from_json(const nlohmann::json& j, MobVariant$Cat& v) { nlohmann::from_json(j, static_cast<MobVariant$WithAssetId&>(v)); }
+
+struct MobVariant$Frog : public MobVariant$WithAssetId {};
+void to_json(nlohmann::json& j, const MobVariant$Frog& v) { nlohmann::to_json(j, static_cast<const MobVariant$WithAssetId&>(v)); }
+void from_json(const nlohmann::json& j, MobVariant$Frog& v) { nlohmann::from_json(j, static_cast<MobVariant$WithAssetId&>(v)); }
+
 struct MobVariant$WithModel : public MobVariant$WithAssetId {
     std::string model = "normal";
 };
 NLOHMANN_DEFINE_DERIVED_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MobVariant$WithModel, MobVariant$WithAssetId, model)
+
+struct MobVariant$Chicken : public MobVariant$WithModel {};
+void to_json(nlohmann::json& j, const MobVariant$Chicken& v) { nlohmann::to_json(j, static_cast<const MobVariant$WithModel&>(v)); }
+void from_json(const nlohmann::json& j, MobVariant$Chicken& v) { nlohmann::from_json(j, static_cast<MobVariant$WithModel&>(v)); }
+
+struct MobVariant$Cow : public MobVariant$WithModel {};
+void to_json(nlohmann::json& j, const MobVariant$Cow& v) { nlohmann::to_json(j, static_cast<const MobVariant$WithModel&>(v)); }
+void from_json(const nlohmann::json& j, MobVariant$Cow& v) { nlohmann::from_json(j, static_cast<MobVariant$WithModel&>(v)); }
+
+struct MobVariant$Pig : public MobVariant$WithModel {};
+void to_json(nlohmann::json& j, const MobVariant$Pig& v) { nlohmann::to_json(j, static_cast<const MobVariant$WithModel&>(v)); }
+void from_json(const nlohmann::json& j, MobVariant$Pig& v) { nlohmann::from_json(j, static_cast<MobVariant$WithModel&>(v)); }
 
 struct MobVariant$Wolf$Assets {
     std::string angry, wild, tame;

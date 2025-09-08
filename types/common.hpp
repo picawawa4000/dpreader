@@ -5,6 +5,11 @@
 
 #include "../include/nlohmann/json.hpp"
 
+template <typename T> concept JsonSerializable = requires(T t, nlohmann::json json) {
+    json = t;
+    json.get<T>();
+};
+
 /// @brief Removes the default `minecraft:` namespace, if present.
 /// TODO: this can be more efficient
 inline void checkns(std::string& type) {
@@ -18,11 +23,6 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(SoundEvent, sound_id, range)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BlockState, Name, Properties)
 
 namespace detail {
-    template <typename T> concept JsonSerializable = requires(T t, nlohmann::json json) {
-        json = t;
-        json.get<T>();
-    };
-
     template <JsonSerializable T> struct StringOr { std::variant<std::string, T> data; StringOr() : data("") {} };
     template <JsonSerializable T> void to_json(nlohmann::json& json, const StringOr<T>& data) {
         if (std::holds_alternative<std::string>(data.data)) json = std::get<std::string>(data.data);

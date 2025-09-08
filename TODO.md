@@ -15,7 +15,6 @@
 - [ ] Recipes
 - [ ] GameTest-related stuff
 - [ ] Trial spawner configurations
-- [ ] Density functions
 - [ ] Structure-related stuff
   - [ ] Processor lists
   - [ ] Structure definitions
@@ -26,8 +25,9 @@
 
 (read: I gave up midway through)
 
+- [ ] Density functions
 - [ ] Enchantments
 
 ## Implementation
 
-- [ ] Everything
+- [ ] Noise sampling
