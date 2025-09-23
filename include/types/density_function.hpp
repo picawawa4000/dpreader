@@ -1,7 +1,7 @@
 #ifndef DENSITY_FUNCTION_HPP
 #define DENSITY_FUNCTION_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 #include "../resource.hpp"
 #include "../registry.hpp"
 #include "noise.hpp"
@@ -12,7 +12,15 @@ namespace detail {
         virtual nlohmann::json to_json() const = 0;
     };
     std::shared_ptr<DensityFunction$Base> parsedf(const nlohmann::json& j);
+}
 
+struct DensityFunction {
+    std::shared_ptr<detail::DensityFunction$Base> func;
+
+    double sample(double x, double y, double z);
+};
+
+namespace detail {
     struct DensityFunction$Reference : public DensityFunction$Base {
         std::string id;
 
@@ -41,9 +49,21 @@ namespace detail {
         }
     };
 
+    struct DensityFunction$Unary : public DensityFunction$Base {
+        std::shared_ptr<DensityFunction$Base> argument;
+
+        DensityFunction$Unary() = default;
+        DensityFunction$Unary(std::shared_ptr<DensityFunction$Base> argument) : argument(argument) {}
+
+        virtual const char * get_typename() const = 0;
+        virtual nlohmann::json to_json() const override {
+            return {{"type", this->get_typename()}, {"argument", argument->to_json()}};
+        }
+    };
+
     namespace cache {
         struct FlatCache : public ResetableResource {
-            /// TODO: this should be made thread_local to allow multi-threaded evaluation
+            /// TODO: this should be made thread-local to allow multi-threaded evaluation
             std::array<double, 16> last_results;
 
             virtual void reset() override {
@@ -52,9 +72,20 @@ namespace detail {
         };
     }
     /// TODO:
-    struct DensityFunction$Interpolated : public DensityFunction$Base {};
+    struct DensityFunction$Interpolated : public DensityFunction$Unary {
+        DensityFunction$Interpolated() = default;
+        DensityFunction$Interpolated(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
+
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        }
+        
+        virtual const char * get_typename() const override {
+            return "interpolated";
+        }
+    };
     /// TODO:
-    struct DensityFunction$FlatCache : public DensityFunction$Base {
+    struct DensityFunction$FlatCache : public DensityFunction$Unary {
         std::shared_ptr<cache::FlatCache> cache = std::make_shared<cache::FlatCache>();
         std::shared_ptr<DensityFunction$Base> argument;
 
@@ -69,28 +100,50 @@ namespace detail {
             /// TODO: unimplemented function
             throw std::runtime_error("Unimplemented function");
         }
-        virtual nlohmann::json to_json() const override {
-            return {{"type", "flat_cache"}, {"argument", this->argument->to_json()}};
+        virtual const char * get_typename() const override {
+            return "flat_cache";
         }
     };
     /// TODO:
-    struct DensityFunction$CacheOnce : public DensityFunction$Base {};
-    /// TODO:
-    struct DensityFunction$Cache2D : public DensityFunction$Base {};
-    /// TODO:
-    struct DensityFunction$CacheAllInCell : public DensityFunction$Base {};
+    struct DensityFunction$CacheOnce : public DensityFunction$Unary {
+        DensityFunction$CacheOnce() = default;
+        DensityFunction$CacheOnce(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
 
-    struct DensityFunction$Unary : public DensityFunction$Base {
-        std::shared_ptr<DensityFunction$Base> argument;
-
-        DensityFunction$Unary() = default;
-        DensityFunction$Unary(std::shared_ptr<DensityFunction$Base> argument) : argument(argument) {}
-
-        virtual const char * get_typename() const = 0;
-        virtual nlohmann::json to_json() const override {
-            return {{"type", this->get_typename()}, {"argument", argument->to_json()}};
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        }
+        
+        virtual const char * get_typename() const override {
+            return "flat_cache";
         }
     };
+    /// TODO:
+    struct DensityFunction$Cache2D : public DensityFunction$Unary {
+        DensityFunction$Cache2D() = default;
+        DensityFunction$Cache2D(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
+
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        }
+        
+        virtual const char * get_typename() const override {
+            return "cache_2d";
+        }
+    };
+    /// TODO:
+    struct DensityFunction$CacheAllInCell : public DensityFunction$Unary {
+        DensityFunction$CacheAllInCell() = default;
+        DensityFunction$CacheAllInCell(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
+
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        }
+        
+        virtual const char * get_typename() const override {
+            return "cache_all_in_cell";
+        }
+    };
+
     struct DensityFunction$Abs : public DensityFunction$Unary {
         DensityFunction$Abs() = default;
         DensityFunction$Abs(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
@@ -187,6 +240,9 @@ namespace detail {
         }
     };
     struct DensityFunction$Add : public DensityFunction$Binary {
+        DensityFunction$Add() = default;
+        DensityFunction$Add(std::shared_ptr<DensityFunction$Base> argument1, std::shared_ptr<DensityFunction$Base> argument2) : DensityFunction$Binary(argument1, argument2) {}
+
         virtual const char * get_typename() const override {
             return "add";
         }
@@ -195,6 +251,9 @@ namespace detail {
         }
     };
     struct DensityFunction$Mul : public DensityFunction$Binary {
+        DensityFunction$Mul() = default;
+        DensityFunction$Mul(std::shared_ptr<DensityFunction$Base> argument1, std::shared_ptr<DensityFunction$Base> argument2) : DensityFunction$Binary(argument1, argument2) {}
+
         virtual const char * get_typename() const override {
             return "mul";
         }
@@ -203,6 +262,9 @@ namespace detail {
         }
     };
     struct DensityFunction$Min : public DensityFunction$Binary {
+        DensityFunction$Min() = default;
+        DensityFunction$Min(std::shared_ptr<DensityFunction$Base> argument1, std::shared_ptr<DensityFunction$Base> argument2) : DensityFunction$Binary(argument1, argument2) {}
+
         virtual const char * get_typename() const override {
             return "min";
         }
@@ -211,6 +273,9 @@ namespace detail {
         }
     };
     struct DensityFunction$Max : public DensityFunction$Binary {
+        DensityFunction$Max() = default;
+        DensityFunction$Max(std::shared_ptr<DensityFunction$Base> argument1, std::shared_ptr<DensityFunction$Base> argument2) : DensityFunction$Binary(argument1, argument2) {}
+
         virtual const char * get_typename() const override {
             return "max";
         }
@@ -238,19 +303,16 @@ namespace detail {
             return {{"type", "blend_offset"}};
         }
     };
-    struct DensityFunction$BlendDensity : public DensityFunction$Base {
-        std::shared_ptr<DensityFunction$Base> density;
-
+    struct DensityFunction$BlendDensity : public DensityFunction$Unary {
         DensityFunction$BlendDensity() = default;
-        explicit DensityFunction$BlendDensity(std::shared_ptr<DensityFunction$Base> density) : density(density) {}
+        explicit DensityFunction$BlendDensity(std::shared_ptr<DensityFunction$Base> argument) : DensityFunction$Unary(argument) {}
 
         // may be expanded in the future if blending is desired
         virtual double sample(double x, double y, double z) {
-            return this->density->sample(x, y, z);
+            return this->argument->sample(x, y, z);
         }
-
-        virtual nlohmann::json to_json() const {
-            return {{"type", "blend_density"}, {"density", this->density->to_json()}};
+        virtual const char* get_typename() const {
+            return "blend_density";
         }
     };
     struct DensityFunction$Beardifier : public DensityFunction$Base {
@@ -265,7 +327,16 @@ namespace detail {
     };
 
     /// TODO:
-    struct DensityFunction$OldBlendedNoise : public DensityFunction$Base {};
+    struct DensityFunction$OldBlendedNoise : public DensityFunction$Base {
+        double xz_scale, y_scale, xz_factor, y_factor, smear_scale_multiplier;
+
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        };
+        virtual nlohmann::json to_json() const override {
+            throw std::runtime_error("Unimplemented function!");
+        };
+    };
     struct DensityFunction$Noise : public DensityFunction$Base {
         std::string noise;
         double xz_scale, y_scale;
@@ -281,14 +352,21 @@ namespace detail {
         }
     };
     /// TODO:
-    struct DensityFunction$EndIslands : public DensityFunction$Base {};
+    struct DensityFunction$EndIslands : public DensityFunction$Base {
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Unimplemented function!");
+        };
+        virtual nlohmann::json to_json() const override {
+            throw std::runtime_error("Unimplemented function!");
+        };
+    };
     struct DensityFunction$WeirdScaledSampler : public DensityFunction$Base {
         std::shared_ptr<DensityFunction$Base> input;
-        std::shared_ptr<Noise> noise;
+        std::string noise;
         bool is_type_2;
 
         DensityFunction$WeirdScaledSampler() = default;
-        DensityFunction$WeirdScaledSampler(std::shared_ptr<DensityFunction$Base> input, std::shared_ptr<Noise> noise, std::string type) : input(input), noise(noise), is_type_2(type == "type_2") {}
+        DensityFunction$WeirdScaledSampler(std::shared_ptr<DensityFunction$Base> input, std::string noise, std::string type) : input(input), noise(noise), is_type_2(type == "type_2") {}
 
         virtual double sample(double x, double y, double z) override {
             double density = this->input->sample(x, y, z);
@@ -311,17 +389,33 @@ namespace detail {
                     density = (density < 0.5 ? 1.5 : 2.0);
                 }
             }
-            return density * std::abs(this->noise->sample(x / density, y / density, z / density));
+            return density * std::abs(Registry<Noise>::get().get(this->noise).sample(x / density, y / density, z / density));
         }
 
         virtual nlohmann::json to_json() const override {
             nlohmann::json noise_json;
-            ::to_json(noise_json, *this->noise);
-            return {{"type", "weird_scaled_sampler"}, {"rarity_value_mapper", this->is_type_2 ? "type_2" : "type_1"}, {"noise", noise_json}, {"input", this->input->to_json()}};
+            return {{"type", "weird_scaled_sampler"}, {"rarity_value_mapper", this->is_type_2 ? "type_2" : "type_1"}, {"noise", this->noise}, {"input", this->input->to_json()}};
         }
     };
-    /// TODO:
-    struct DensityFunction$ShiftedNoise : public DensityFunction$Base {};
+    struct DensityFunction$ShiftedNoise : public DensityFunction$Base {
+        std::string noise;
+        double xz_scale, y_scale;
+        std::shared_ptr<DensityFunction$Base> shift_x, shift_y, shift_z;
+
+        DensityFunction$ShiftedNoise() = default;
+        DensityFunction$ShiftedNoise(std::string noise, double xz_scale, double y_scale, std::shared_ptr<DensityFunction$Base> shift_x, std::shared_ptr<DensityFunction$Base> shift_y, std::shared_ptr<DensityFunction$Base> shift_z) : noise(noise), xz_scale(xz_scale), y_scale(y_scale), shift_x(shift_x), shift_y(shift_y), shift_z(shift_z) {}
+
+        virtual double sample(double x, double y, double z) override {
+            x = x * this->xz_scale + this->shift_x->sample(x, y, z);
+            y = y * this->y_scale + this->shift_y->sample(x, y, z);
+            z = z * this->xz_scale + this->shift_z->sample(x, y, z);
+            return Registry<Noise>::get().get(this->noise).sample(x, y, z);
+        }
+
+        virtual nlohmann::json to_json() const override {
+            return {{"type", "shifted_noise"}, {"noise", this->noise}, {"xz_scale", this->xz_scale}, {"y_scale", this->y_scale}, {"shift_x", this->shift_x->to_json()}, {"shift_y", this->shift_y->to_json()}, {"shift_z", this->shift_z->to_json()}};
+        }
+    };
     struct DensityFunction$RangeChoice : public DensityFunction$Base {
         std::shared_ptr<DensityFunction$Base> input, when_in_range, when_out_of_range;
         double min_inclusive, max_exclusive;
@@ -538,7 +632,7 @@ namespace detail {
         spline::Spline spline;
 
         DensityFunction$Spline() = default;
-        explicit DensityFunction$Spline(const nlohmann::json& j) : spline(spline::spline_from_json(j)) {}
+        explicit DensityFunction$Spline(const nlohmann::json& j) : spline(spline::spline_from_json(j.at("spline"))) {}
 
         virtual double sample(double x, double y, double z) override {
             return spline::spline_sample(this->spline, x, y, z);
@@ -558,17 +652,113 @@ namespace detail {
         }
 
         std::string type = j.at("type");
-        /// TODO: finish this function
-        throw std::runtime_error("Unimplemented function parsedf!");
+        checkns(type);
+        if (type == "constant")
+            return std::make_shared<DensityFunction$Constant>(j.at("argument"));
+        else if (type == "interpolated")
+            return std::make_shared<DensityFunction$Interpolated>(parsedf(j.at("argument")));
+        else if (type == "flat_cache")
+            return std::make_shared<DensityFunction$FlatCache>(parsedf(j.at("argument")));
+        else if (type == "cache_once")
+            return std::make_shared<DensityFunction$CacheOnce>(parsedf(j.at("argument")));
+        else if (type == "cache_2d")
+            return std::make_shared<DensityFunction$Cache2D>(parsedf(j.at("argument")));
+        else if (type == "cache_all_in_cell")
+            return std::make_shared<DensityFunction$CacheAllInCell>(parsedf(j.at("argument")));
+        else if (type == "abs")
+            return std::make_shared<DensityFunction$Abs>(parsedf(j.at("argument")));
+        else if (type == "square")
+            return std::make_shared<DensityFunction$Square>(parsedf(j.at("argument")));
+        else if (type == "cube")
+            return std::make_shared<DensityFunction$Cube>(parsedf(j.at("argument")));
+        else if (type == "half_negative")
+            return std::make_shared<DensityFunction$HalfNegative>(parsedf(j.at("argument")));
+        else if (type == "quarter_negative")
+            return std::make_shared<DensityFunction$QuarterNegative>(parsedf(j.at("argument")));
+        else if (type == "squeeze")
+            return std::make_shared<DensityFunction$Squeeze>(parsedf(j.at("argument")));
+        else if (type == "invert")
+            return std::make_shared<DensityFunction$Invert>(parsedf(j.at("argument")));
+        else if (type == "add")
+            return std::make_shared<DensityFunction$Add>(parsedf(j.at("argument1")), parsedf(j.at("argument2")));
+        else if (type == "mul")
+            return std::make_shared<DensityFunction$Mul>(parsedf(j.at("argument1")), parsedf(j.at("argument2")));
+        else if (type == "min")
+            return std::make_shared<DensityFunction$Min>(parsedf(j.at("argument1")), parsedf(j.at("argument2")));
+        else if (type == "max")
+            return std::make_shared<DensityFunction$Max>(parsedf(j.at("argument1")), parsedf(j.at("argument2")));
+        else if (type == "blend_alpha")
+            return std::make_shared<DensityFunction$BlendAlpha>();
+        else if (type == "blend_offset")
+            return std::make_shared<DensityFunction$BlendOffset>();
+        else if (type == "blend_density")
+            return std::make_shared<DensityFunction$BlendDensity>(parsedf(j.at("argument")));
+        else if (type == "beardifier")
+            return std::make_shared<DensityFunction$Beardifier>();
+        else if (type == "old_blended_noise")
+            return std::make_shared<DensityFunction$OldBlendedNoise>(); // TODO: fill arguments
+        else if (type == "noise")
+            return std::make_shared<DensityFunction$Noise>(j.at("noise"), j.at("xz_scale"), j.at("y_scale"));
+        else if (type == "end_islands")
+            return std::make_shared<DensityFunction$EndIslands>();
+        else if (type == "weird_scaled_sampler")
+            return std::make_shared<DensityFunction$WeirdScaledSampler>(
+                parsedf(j.at("input")),
+                j.at("noise"),
+                j.at("rarity_value_mapper")
+            );
+        else if (type == "shifted_noise")
+            return std::make_shared<DensityFunction$ShiftedNoise>(
+                j.at("noise"),
+                j.at("xz_scale"),
+                j.at("y_scale"),
+                parsedf(j.at("shift_x")),
+                parsedf(j.at("shift_y")),
+                parsedf(j.at("shift_z"))
+            );
+        else if (type == "range_choice")
+            return std::make_shared<DensityFunction$RangeChoice>(
+                parsedf(j.at("input")),
+                j.at("min_inclusive"),
+                j.at("max_exclusive"),
+                parsedf(j.at("when_in_range")),
+                parsedf(j.at("when_out_of_range"))
+            );
+        else if (type == "shift_a")
+            return std::make_shared<DensityFunction$ShiftA>(j.at("argument"));
+        else if (type == "shift_b")
+            return std::make_shared<DensityFunction$ShiftB>(j.at("argument"));
+        else if (type == "shift")
+            return std::make_shared<DensityFunction$Shift>(j.at("argument"));
+        else if (type == "clamp")
+            return std::make_shared<DensityFunction$Clamp>(
+                parsedf(j.at("input")),
+                j.at("min"),
+                j.at("max")
+            );
+        else if (type == "y_clamped_gradient")
+            return std::make_shared<DensityFunction$YClampedGradient>(
+                j.at("from_y"),
+                j.at("to_y"),
+                j.at("from_value"),
+                j.at("to_value")
+            );
+        else if (type == "find_top_surface")
+            return std::make_shared<DensityFunction$FindTopSurface>(
+                parsedf(j.at("density")),
+                parsedf(j.at("upper_bound")),
+                j.at("lower_bound"),
+                j.at("cell_height")
+            );
+        else if (type == "spline")
+            return std::make_shared<DensityFunction$Spline>(j);
+        throw std::runtime_error("Unrecognised density function type " + type + "!");
     }
 };
-struct DensityFunction {
-    std::shared_ptr<detail::DensityFunction$Base> func;
 
-    double sample(double x, double y, double z) {
-        return this->func->sample(x, y, z);
-    }
-};
+double DensityFunction::sample(double x, double y, double z) {
+    return this->func->sample(x, y, z);
+}
 void to_json(nlohmann::json& j, const DensityFunction& v) {
     j = v.func->to_json();
 }

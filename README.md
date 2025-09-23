@@ -9,3 +9,10 @@ While writing MCMapper (my first attempt at a general seed-exploration project),
 ## Contributing
 
 Search for `TODO:` markers. These are parts of the codebase that either have missing functionality or potential efficiency improvements. Or, if you see a part of the code that you think could be improved, improve it!
+
+## Third-Party Libraries
+
+This library would not have been possible without the following open-source libraries:
+
+- [nlohmann/json](https://github.com/nlohmann/json)
+- [hashlib++](https://hashlib2plus.sourceforge.net)

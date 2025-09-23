@@ -1,7 +1,7 @@
 #ifndef NOISE_SETTINGS_HPP
 #define NOISE_SETTINGS_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 #include "common.hpp"
 #include "density_function.hpp"

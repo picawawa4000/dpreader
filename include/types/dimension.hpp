@@ -1,8 +1,6 @@
 #ifndef DIMENSION_HPP
 #define DIMENSION_HPP
 
-#include "../include/nlohmann/json.hpp"
-
 #include "common.hpp"
 #include "flat_preset.hpp"
 #include "noise_settings.hpp"
@@ -25,7 +23,7 @@ namespace detail {
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Dimension$Generator$BiomeSource, type, biomes_checkerboard, scale, biome, preset, biomes)
     struct Dimension$Generator {
         std::string type;
-        std::variant<FlatLevelGeneratorPreset$Settings, StringOr<NoiseSettings>> settings;
+        std::variant<FlatLevelGeneratorPreset$Settings, ::detail::StringOr<NoiseSettings>> settings;
         std::optional<Dimension$Generator$BiomeSource> biome_source;
     };
     void to_json(nlohmann::json& j, const Dimension$Generator& v) {

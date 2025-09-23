@@ -1,7 +1,7 @@
 #ifndef FEATURE_TYPES_HPP
 #define FEATURE_TYPES_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 #include "common.hpp"
 #include "processor_list.hpp"

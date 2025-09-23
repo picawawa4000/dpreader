@@ -1,7 +1,7 @@
 #ifndef FLAT_PRESET_HPP
 #define FLAT_PRESET_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 #include "common.hpp"
 

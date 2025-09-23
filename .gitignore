@@ -1,6 +1,13 @@
 # binaries (macOS)
 main
+dploader
 *.dSYM
 
-# external libraries (currently only https://github.com/nlohmann/json)
-include
+# CMake
+CMakeFiles
+cmake_install.cmake
+CMakeCache.txt
+Makefile
+
+# VSCode
+.vscode

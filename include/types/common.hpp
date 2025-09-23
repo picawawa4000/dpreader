@@ -3,7 +3,7 @@
 
 #include <variant>
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 template <typename T> concept JsonSerializable = requires(T t, nlohmann::json json) {
     json = t;
@@ -11,7 +11,7 @@ template <typename T> concept JsonSerializable = requires(T t, nlohmann::json js
 };
 
 /// @brief Removes the default `minecraft:` namespace, if present.
-/// TODO: this can be more efficient
+/// TODO: This can be more efficient
 inline void checkns(std::string& type) {
     if (type.substr(0, 10) == "minecraft:") type = type.substr(10);
 }

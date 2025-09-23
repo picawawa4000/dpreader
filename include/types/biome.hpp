@@ -1,7 +1,7 @@
 #ifndef BIOME_HPP
 #define BIOME_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include <dploader_fwd.hpp>
 
 #include "common.hpp"
 

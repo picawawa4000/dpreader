@@ -25,7 +25,6 @@
 
 (read: I gave up midway through)
 
-- [ ] Density functions
 - [ ] Enchantments
 
 ## Implementation

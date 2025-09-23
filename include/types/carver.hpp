@@ -1,7 +1,7 @@
 #ifndef CARVER_HPP
 #define CARVER_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 #include "common.hpp"
 

@@ -1,7 +1,7 @@
 #ifndef PRESET_TYPES_HPP
 #define PRESET_TYPES_HPP
 
-#include "../include/nlohmann/json.hpp"
+#include "../dploader_fwd.hpp"
 
 #include "common.hpp"
 #include "dimension.hpp"

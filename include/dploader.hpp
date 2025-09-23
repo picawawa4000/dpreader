@@ -17,7 +17,7 @@
 template <JsonSerializable T> void load_registry(const std::string& ns, const std::filesystem::path& path) {
     if (!std::filesystem::exists(path)) return;
     Registry<T>& registry = Registry<T>::get();
-    for (const auto& entry : std::filesystem::directory_iterator(path)) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
         if (!entry.is_regular_file()) continue;
         std::ifstream f(entry.path());
         if (!f.is_open()) {
@@ -25,7 +25,8 @@ template <JsonSerializable T> void load_registry(const std::string& ns, const st
             continue;
         }
         T v = nlohmann::json::parse(f).get<T>();
-        registry.put(ns + ":" + entry.path().stem().string(), v);
+        std::string id = std::filesystem::relative(entry.path(), path).replace_extension("").string();
+        registry.put(ns + ":" + id, v);
     }
 }
 
@@ -65,21 +66,21 @@ void load_datapack(std::filesystem::path root) {
         load_registry<WolfSoundVariant>(nsid, nsroot / "wolf_sound_variant");
         load_registry<MobVariant$Wolf>(nsid, nsroot / "wolf_variant");
 
-        nsid = nsroot / "worldgen";
-        load_registry<Biome>(nsid, nsroot / "biome");
-        load_registry<ConfiguredCarver>(nsid, nsroot / "configured_carver");
-        load_registry<ConfiguredFeature>(nsid, nsroot / "configured_feature");
-        // density_function
-        load_registry<Noise>(nsid, nsroot / "noise");
-        load_registry<NoiseSettings>(nsid, nsroot / "noise_settings");
-        load_registry<PlacedFeature>(nsid, nsroot / "placed_feature");
+        auto wgroot = nsroot / "worldgen";
+        load_registry<Biome>(nsid, wgroot / "biome");
+        load_registry<ConfiguredCarver>(nsid, wgroot / "configured_carver");
+        load_registry<ConfiguredFeature>(nsid, wgroot / "configured_feature");
+        load_registry<DensityFunction>(nsid, wgroot / "density_function");
+        load_registry<Noise>(nsid, wgroot / "noise");
+        load_registry<NoiseSettings>(nsid, wgroot / "noise_settings");
+        load_registry<PlacedFeature>(nsid, wgroot / "placed_feature");
         // processor_list
         // structure
         // structure_set
         // template_pool
-        load_registry<WorldPreset>(nsid, nsroot / "world_preset");
-        load_registry<FlatLevelGeneratorPreset>(nsid, nsroot / "flat_level_generator_preset");
-        load_registry<MNBSPL>(nsid, nsroot / "multi_noise_biome_source_parameter_list");
+        load_registry<WorldPreset>(nsid, wgroot / "world_preset");
+        load_registry<FlatLevelGeneratorPreset>(nsid, wgroot / "flat_level_generator_preset");
+        load_registry<MNBSPL>(nsid, wgroot / "multi_noise_biome_source_parameter_list");
     }
 }
 
