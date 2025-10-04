@@ -1,5 +1,5 @@
-#ifndef REGISTRY_TYPES_HPP
-#define REGISTRY_TYPES_HPP
+#ifndef DPREADER_REGISTRY_TYPES_HPP
+#define DPREADER_REGISTRY_TYPES_HPP
 
 #include <string>
 #include <unordered_map>

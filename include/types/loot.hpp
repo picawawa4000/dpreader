@@ -1,7 +1,7 @@
-#ifndef LOOT_TYPES_HPP
-#define LOOT_TYPES_HPP
+#ifndef DPREADER_LOOT_TYPES_HPP
+#define DPREADER_LOOT_TYPES_HPP
 
-#include "dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 #include "predicate.hpp"
@@ -37,5 +37,6 @@ struct LootTable {
     std::vector<ItemModifier> functions = {};
     std::vector<LootPool> pools = {};
 };
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LootTable, type, random_sequence, functions, pools)
 
 #endif

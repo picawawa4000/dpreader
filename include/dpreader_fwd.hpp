@@ -1,5 +1,5 @@
-#ifndef DPLOADER_FWD_HPP
-#define DPLOADER_FWD_HPP
+#ifndef DPREADER_FWD_HPP
+#define DPREADER_FWD_HPP
 
 // All thirdparty includes in one place, to be referenced by internal files.
 #include <nlohmann/json.hpp>

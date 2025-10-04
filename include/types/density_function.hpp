@@ -1,7 +1,7 @@
-#ifndef DENSITY_FUNCTION_HPP
-#define DENSITY_FUNCTION_HPP
+#ifndef DPREADER_DENSITY_FUNCTION_HPP
+#define DPREADER_DENSITY_FUNCTION_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 #include "../resource.hpp"
 #include "../registry.hpp"
 #include "noise.hpp"

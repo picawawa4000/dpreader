@@ -1,7 +1,7 @@
-#ifndef FLAT_PRESET_HPP
-#define FLAT_PRESET_HPP
+#ifndef DPREADER_FLAT_PRESET_HPP
+#define DPREADER_FLAT_PRESET_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef ENCHANTMENT_HPP
-#define ENCHANTMENT_HPP
+#ifndef DPREADER_ENCHANTMENT_HPP
+#define DPREADER_ENCHANTMENT_HPP
 
 #include "common.hpp"
 

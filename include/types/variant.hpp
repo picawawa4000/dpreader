@@ -1,5 +1,5 @@
-#ifndef VARIANT_TYPES_HPP
-#define VARIANT_TYPES_HPP
+#ifndef DPREADER_VARIANT_TYPES_HPP
+#define DPREADER_VARIANT_TYPES_HPP
 
 #include "common.hpp"
 

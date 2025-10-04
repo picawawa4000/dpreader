@@ -1,30 +1,32 @@
-#ifndef NOISE_TYPES_HPP
-#define NOISE_TYPES_HPP
+#ifndef DPREADER_NOISE_TYPES_HPP
+#define DPREADER_NOISE_TYPES_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 namespace detail {
     struct Random {};
+    struct XoroshiroRandom : public Random {};
+    struct CheckedRandom : public Random {};
 
     struct PerlinNoiseSampler {
         PerlinNoiseSampler() = default;
-        explicit PerlinNoiseSampler(seed_t seed) {}
+        explicit PerlinNoiseSampler(Random& rng) {}
 
-        void set_seed(seed_t seed) {}
+        void reset(Random& rng) {}
     };
 
     struct OctavePerlinNoiseSampler {
         OctavePerlinNoiseSampler() = default;
-        explicit OctavePerlinNoiseSampler(seed_t seed) {}
+        explicit OctavePerlinNoiseSampler(Random& rng) {}
 
         ~OctavePerlinNoiseSampler() {
             for (PerlinNoiseSampler * sampler : samplers)
                 delete sampler;
         }
 
-        void set_seed(seed_t seed) {
+        void reset(Random& rng) {
             for (PerlinNoiseSampler * sampler : samplers)
-                sampler->set_seed(seed);
+                sampler->reset(rng);
         }
 
     private:
@@ -33,11 +35,11 @@ namespace detail {
 
     struct DoublePerlinNoiseSampler {
         DoublePerlinNoiseSampler() = default;
-        explicit DoublePerlinNoiseSampler(seed_t seed) {}
+        explicit DoublePerlinNoiseSampler(Random& rng) {}
 
-        void set_seed(seed_t seed) {
-            this->first.set_seed(seed);
-            this->second.set_seed(seed);
+        void reset(Random& rng) {
+            this->first.reset(rng);
+            this->second.reset(rng);
         }
     
     private:
@@ -45,16 +47,16 @@ namespace detail {
     };
 }
 
-struct Noise : public SeedResetableResource {
+struct Noise {
     Noise() = default;
-    Noise(seed_t seed) : sampler(std::make_shared<detail::DoublePerlinNoiseSampler>(seed)) {}
+    Noise(detail::Random& rng) : sampler(std::make_shared<detail::DoublePerlinNoiseSampler>(rng)) {}
 
     double sample(double x, double y, double z) {
         throw std::runtime_error("Unimplemented function!");
     };
 
-    virtual void reset(seed_t seed) {
-        this->sampler->set_seed(seed);
+    virtual void reset(detail::Random& rng) {
+        this->sampler->reset(rng);
     }
 
     friend void to_json(nlohmann::json&, const Noise&);

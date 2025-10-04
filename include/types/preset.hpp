@@ -1,7 +1,7 @@
-#ifndef PRESET_TYPES_HPP
-#define PRESET_TYPES_HPP
+#ifndef DPREADER_PRESET_TYPES_HPP
+#define DPREADER_PRESET_TYPES_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 #include "dimension.hpp"

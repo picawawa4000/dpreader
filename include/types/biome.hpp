@@ -1,7 +1,7 @@
-#ifndef BIOME_HPP
-#define BIOME_HPP
+#ifndef DPREADER_BIOME_HPP
+#define DPREADER_BIOME_HPP
 
-#include <dploader_fwd.hpp>
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 

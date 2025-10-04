@@ -1,5 +1,5 @@
-#ifndef RESOURCE_HPP
-#define RESOURCE_HPP
+#ifndef DPREADER_RESOURCE_HPP
+#define DPREADER_RESOURCE_HPP
 
 #include <vector>
 #include <memory>

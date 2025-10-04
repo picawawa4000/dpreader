@@ -1,7 +1,7 @@
-#ifndef FEATURE_TYPES_HPP
-#define FEATURE_TYPES_HPP
+#ifndef DPREADER_FEATURE_TYPES_HPP
+#define DPREADER_FEATURE_TYPES_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 #include "processor_list.hpp"

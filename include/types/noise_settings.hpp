@@ -1,7 +1,7 @@
-#ifndef NOISE_SETTINGS_HPP
-#define NOISE_SETTINGS_HPP
+#ifndef DPREADER_NOISE_SETTINGS_HPP
+#define DPREADER_NOISE_SETTINGS_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 #include "common.hpp"
 #include "density_function.hpp"

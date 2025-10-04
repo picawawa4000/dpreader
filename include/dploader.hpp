@@ -1,5 +1,5 @@
-#ifndef DPLOADER_HPP
-#define DPLOADER_HPP
+#ifndef DPREADER_DPLOADER_HPP
+#define DPREADER_DPLOADER_HPP
 
 #include "registry.hpp"
 
@@ -14,6 +14,10 @@
 #include "types/preset.hpp"
 #include "types/variant.hpp"
 
+/// @brief Loads a registry from the given directory.
+/// @tparam T The type of the object to load. `Registry<T>` will be populated by the entries of the directory.
+/// @param ns The namespace to load the registry into (i.e. the part before the `:` in namespaced IDs).
+/// @param path The path to load the registry from. Should be a directory that only contains JSON files and directories with JSON files.
 template <JsonSerializable T> void load_registry(const std::string& ns, const std::filesystem::path& path) {
     if (!std::filesystem::exists(path)) return;
     Registry<T>& registry = Registry<T>::get();
@@ -24,12 +28,18 @@ template <JsonSerializable T> void load_registry(const std::string& ns, const st
             std::cerr << "Error opening file " + entry.path().string() + "; skipping..." << std::endl;
             continue;
         }
-        T v = nlohmann::json::parse(f).get<T>();
-        std::string id = std::filesystem::relative(entry.path(), path).replace_extension("").string();
-        registry.put(ns + ":" + id, v);
+        try {
+            T v = nlohmann::json::parse(f).get<T>();
+            std::string id = std::filesystem::relative(entry.path(), path).replace_extension("").string();
+            registry.put(ns + ":" + id, v);
+        } catch (nlohmann::json::parse_error e) {
+            std::cerr << "Parse error reading file " << entry.path() << ": " << e.what() << std::endl;
+        }
     }
 }
 
+/// @brief Loads a datapack located at the given path.
+/// @param root The root of the datapack (that is, the folder containing `pack.mcmeta`).
 void load_datapack(std::filesystem::path root) {
     const auto data = root / "data";
     for (const auto& ns : std::filesystem::directory_iterator(data)) {

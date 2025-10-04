@@ -1,5 +1,5 @@
-#ifndef DIMENSION_HPP
-#define DIMENSION_HPP
+#ifndef DPREADER_DIMENSION_HPP
+#define DPREADER_DIMENSION_HPP
 
 #include "common.hpp"
 #include "flat_preset.hpp"

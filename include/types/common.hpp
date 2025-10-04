@@ -1,9 +1,9 @@
-#ifndef COMMON_TYPES_HPP
-#define COMMON_TYPES_HPP
+#ifndef DPREADER_COMMON_TYPES_HPP
+#define DPREADER_COMMON_TYPES_HPP
 
 #include <variant>
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 template <typename T> concept JsonSerializable = requires(T t, nlohmann::json json) {
     json = t;

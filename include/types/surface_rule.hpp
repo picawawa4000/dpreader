@@ -1,7 +1,7 @@
-#ifndef SURFACE_RULE_HPP
-#define SURFACE_RULE_HPP
+#ifndef DPREADER_SURFACE_RULE_HPP
+#define DPREADER_SURFACE_RULE_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 struct SurfaceRule {};
 void to_json(nlohmann::json& j, const SurfaceRule& v) {}

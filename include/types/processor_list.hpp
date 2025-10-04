@@ -1,7 +1,7 @@
-#ifndef PROCESSOR_LIST_HPP
-#define PROCESSOR_LIST_HPP
+#ifndef DPREADER_PROCESSOR_LIST_HPP
+#define DPREADER_PROCESSOR_LIST_HPP
 
-#include "../dploader_fwd.hpp"
+#include "../dpreader_fwd.hpp"
 
 struct ProcessorList {};
 void to_json(nlohmann::json& j, const ProcessorList& v) {}
