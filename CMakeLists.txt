@@ -10,4 +10,4 @@ add_library(hashlib thirdparty/src/hashlib/hl_md5.cpp)
 target_include_directories(hashlib PUBLIC thirdparty/include)
 
 add_executable(dploader main.cpp)
-target_include_directories(dploader PUBLIC include thirdparty/include)
+target_include_directories(dploader PUBLIC include thirdparty/include submodules/mclevel)
