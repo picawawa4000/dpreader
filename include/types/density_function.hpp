@@ -9,6 +9,7 @@
 namespace detail {
     struct DensityFunction$Base {
         virtual double sample(double x, double y, double z) = 0;
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const = 0;
         virtual nlohmann::json to_json() const = 0;
     };
     std::shared_ptr<DensityFunction$Base> parsedf(const nlohmann::json& j);
@@ -30,6 +31,10 @@ namespace detail {
         virtual double sample(double x, double y, double z) override {
             return Registry<DensityFunction>::get().get(this->id).sample(x, y, z);
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            // instantiate new function
+            return Registry<DensityFunction>::get().get(this->id).func->bake(seed);
+        }
         virtual nlohmann::json to_json() const override {
             return id;
         }
@@ -43,6 +48,9 @@ namespace detail {
 
         virtual double sample(double x, double y, double z) override {
             return this->argument;
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Constant>(this->argument);
         }
         virtual nlohmann::json to_json() const override {
             return argument;
@@ -79,6 +87,9 @@ namespace detail {
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Interpolated>(this->argument->bake(seed));
+        }
         
         virtual const char * get_typename() const override {
             return "interpolated";
@@ -100,6 +111,9 @@ namespace detail {
             /// TODO: unimplemented function
             throw std::runtime_error("Unimplemented function");
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$FlatCache>(this->argument->bake(seed));
+        }
         virtual const char * get_typename() const override {
             return "flat_cache";
         }
@@ -111,6 +125,9 @@ namespace detail {
 
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$CacheOnce>(this->argument->bake(seed));
         }
         
         virtual const char * get_typename() const override {
@@ -125,6 +142,9 @@ namespace detail {
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Cache2D>(this->argument->bake(seed));
+        }
         
         virtual const char * get_typename() const override {
             return "cache_2d";
@@ -137,6 +157,9 @@ namespace detail {
 
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$CacheAllInCell>(this->argument->bake(seed));
         }
         
         virtual const char * get_typename() const override {
@@ -151,6 +174,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "abs";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Abs>(this->argument->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             return std::abs(argument->sample(x, y, z));
         }
@@ -161,6 +187,9 @@ namespace detail {
 
         virtual const char * get_typename() const override {
             return "square";
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Square>(this->argument->bake(seed));
         }
         virtual double sample(double x, double y, double z) override {
             /// TODO: is it better to do `double d = argument->sample(x, y, z); return d * d;`?
@@ -174,6 +203,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "cube";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Cube>(this->argument->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             /// TODO: see note on DensityFunction$Square.sample
             return std::pow(argument->sample(x, y, z), 3);
@@ -185,6 +217,9 @@ namespace detail {
 
         virtual const char * get_typename() const override {
             return "half_negative";
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$HalfNegative>(this->argument->bake(seed));
         }
         virtual double sample(double x, double y, double z) override {
             double d = argument->sample(x, y, z);
@@ -198,6 +233,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "quarter_negative";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$QuarterNegative>(this->argument->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             double d = argument->sample(x, y, z);
             return d < 0. ? d * 0.25 : d;
@@ -209,6 +247,9 @@ namespace detail {
 
         virtual const char * get_typename() const override {
             return "squeeze";
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Squeeze>(this->argument->bake(seed));
         }
         virtual double sample(double x, double y, double z) override {
             double d = argument->sample(x, y, z);
@@ -222,6 +263,9 @@ namespace detail {
 
         virtual const char * get_typename() const override {
             return "invert";
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Invert>(this->argument->bake(seed));
         }
         virtual double sample(double x, double y, double z) override {
             return 1. / argument->sample(x, y, z);
@@ -246,6 +290,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "add";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Add>(this->argument1->bake(seed), this->argument2->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             return argument1->sample(x, y, z) + argument2->sample(x, y, z);
         }
@@ -256,6 +303,9 @@ namespace detail {
 
         virtual const char * get_typename() const override {
             return "mul";
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Mul>(this->argument1->bake(seed), this->argument2->bake(seed));
         }
         virtual double sample(double x, double y, double z) override {
             return argument1->sample(x, y, z) * argument2->sample(x, y, z);
@@ -268,6 +318,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "min";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Min>(this->argument1->bake(seed), this->argument2->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             return std::min(argument1->sample(x, y, z), argument2->sample(x, y, z));
         }
@@ -279,6 +332,9 @@ namespace detail {
         virtual const char * get_typename() const override {
             return "max";
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Max>(this->argument1->bake(seed), this->argument2->bake(seed));
+        }
         virtual double sample(double x, double y, double z) override {
             return std::max(argument1->sample(x, y, z), argument2->sample(x, y, z));
         }
@@ -289,6 +345,9 @@ namespace detail {
         virtual double sample(double x, double y, double z) {
             return 1.0;
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$BlendAlpha>();
+        }
 
         virtual nlohmann::json to_json() const {
             return {{"type", "blend_alpha"}};
@@ -297,6 +356,9 @@ namespace detail {
     struct DensityFunction$BlendOffset : public DensityFunction$Base {
         virtual double sample(double x, double y, double z) {
             return 0.0;
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$BlendOffset>();
         }
 
         virtual nlohmann::json to_json() const {
@@ -311,6 +373,9 @@ namespace detail {
         virtual double sample(double x, double y, double z) {
             return this->argument->sample(x, y, z);
         }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$BlendDensity>(this->argument->bake(seed));
+        }
         virtual const char* get_typename() const {
             return "blend_density";
         }
@@ -319,6 +384,9 @@ namespace detail {
         /// TODO: actually do beardifying
         virtual double sample(double x, double y, double z) {
             return 0.0;
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$Beardifier>();
         }
 
         virtual nlohmann::json to_json() const {
@@ -333,6 +401,9 @@ namespace detail {
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
         };
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            throw std::runtime_error("Unimplemented function!");
+        }
         virtual nlohmann::json to_json() const override {
             throw std::runtime_error("Unimplemented function!");
         };
@@ -345,7 +416,11 @@ namespace detail {
         DensityFunction$Noise(std::string noise, double xz_scale, double y_scale) : noise(noise), xz_scale(xz_scale), y_scale(y_scale) {}
 
         virtual double sample(double x, double y, double z) override {
-            return Registry<Noise>::get().get(this->noise).sample(x, y, z);
+            throw std::runtime_error("Tried to sample unbaked sampler!");
+        }
+        /// TODO:
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            throw std::runtime_error("Unimplemented function!");
         }
         virtual nlohmann::json to_json() const override {
             return {{"type", "noise"}, {"noise", noise}, {"xz_scale", xz_scale}, {"y_scale", y_scale}};
@@ -356,17 +431,20 @@ namespace detail {
         virtual double sample(double x, double y, double z) override {
             throw std::runtime_error("Unimplemented function!");
         };
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            throw std::runtime_error("Unimplemented function!");
+        }
         virtual nlohmann::json to_json() const override {
             throw std::runtime_error("Unimplemented function!");
         };
     };
-    struct DensityFunction$WeirdScaledSampler : public DensityFunction$Base {
+    struct DensityFunction$BakedWeirdScaledSampler : public DensityFunction$Base {
         std::shared_ptr<DensityFunction$Base> input;
-        std::string noise;
+        DoublePerlinNoiseSampler noise;
         bool is_type_2;
 
-        DensityFunction$WeirdScaledSampler() = default;
-        DensityFunction$WeirdScaledSampler(std::shared_ptr<DensityFunction$Base> input, std::string noise, std::string type) : input(input), noise(noise), is_type_2(type == "type_2") {}
+        DensityFunction$BakedWeirdScaledSampler() = default;
+        DensityFunction$BakedWeirdScaledSampler(std::shared_ptr<DensityFunction$Base> input, const DoublePerlinNoiseSampler& noise, bool is_type_2) : input(input), noise(noise), is_type_2(is_type_2) {}
 
         virtual double sample(double x, double y, double z) override {
             double density = this->input->sample(x, y, z);
@@ -389,12 +467,59 @@ namespace detail {
                     density = (density < 0.5 ? 1.5 : 2.0);
                 }
             }
-            return density * std::abs(Registry<Noise>::get().get(this->noise).sample(x / density, y / density, z / density));
+            return this->noise.sample(x / density, y / density, z / density);
+        }
+
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            throw std::runtime_error("Tried to copy baked sampler!");
+        }
+        virtual nlohmann::json to_json() const override {
+            throw std::runtime_error("Tried to convert baked sampler to JSON!");
+        }
+    };
+    struct DensityFunction$WeirdScaledSampler : public DensityFunction$Base {
+        std::shared_ptr<DensityFunction$Base> input;
+        std::string noise;
+        bool is_type_2;
+
+        DensityFunction$WeirdScaledSampler() = default;
+        DensityFunction$WeirdScaledSampler(std::shared_ptr<DensityFunction$Base> input, std::string noise, std::string type) : input(input), noise(noise), is_type_2(type == "type_2") {}
+
+        virtual double sample(double x, double y, double z) override {
+            throw std::runtime_error("Tried to sample unbaked sampler!");
+        }
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$BakedWeirdScaledSampler>(this->input->bake(seed), Registry<NoiseDefinition>::get().get(this->noise).create(seed), this->is_type_2);
         }
 
         virtual nlohmann::json to_json() const override {
             nlohmann::json noise_json;
             return {{"type", "weird_scaled_sampler"}, {"rarity_value_mapper", this->is_type_2 ? "type_2" : "type_1"}, {"noise", this->noise}, {"input", this->input->to_json()}};
+        }
+    };
+    struct DensityFunction$BakedShiftedNoise : public DensityFunction$Base {
+        DoublePerlinNoiseSampler noise;
+        double xz_scale, y_scale;
+        std::shared_ptr<DensityFunction$Base> shift_x, shift_y, shift_z;
+
+        DensityFunction$BakedShiftedNoise() = default;
+        DensityFunction$BakedShiftedNoise(DensityFunction$ShiftedNoise * def, seed_t seed) : xz_scale(def->xz_scale), y_scale(def->y_scale), shift_x(def->shift_x), shift_y(def->shift_y), shift_z(def->shift_z) {
+            this->noise = Registry<NoiseDefinition>::get().get(def->noise).create(seed);
+        }
+
+        virtual double sample(double x, double y, double z) override {
+            x *= this->xz_scale + this->shift_x->sample(x, y, z);
+            y *= this->y_scale + this->shift_y->sample(x, y, z);
+            z *= this->xz_scale + this->shift_z->sample(x, y, z);
+            return this->noise.sample(x, y, z);
+        }
+
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            throw std::runtime_error("Tried to copy baked sampler!");
+        }
+
+        virtual nlohmann::json to_json() const override {
+            throw std::runtime_error("Tried to convert baked sampler to JSON!");
         }
     };
     struct DensityFunction$ShiftedNoise : public DensityFunction$Base {
@@ -406,10 +531,11 @@ namespace detail {
         DensityFunction$ShiftedNoise(std::string noise, double xz_scale, double y_scale, std::shared_ptr<DensityFunction$Base> shift_x, std::shared_ptr<DensityFunction$Base> shift_y, std::shared_ptr<DensityFunction$Base> shift_z) : noise(noise), xz_scale(xz_scale), y_scale(y_scale), shift_x(shift_x), shift_y(shift_y), shift_z(shift_z) {}
 
         virtual double sample(double x, double y, double z) override {
-            x = x * this->xz_scale + this->shift_x->sample(x, y, z);
-            y = y * this->y_scale + this->shift_y->sample(x, y, z);
-            z = z * this->xz_scale + this->shift_z->sample(x, y, z);
-            return Registry<Noise>::get().get(this->noise).sample(x, y, z);
+            throw std::runtime_error("Tried to sample unbaked sampler!");
+        }
+
+        virtual std::shared_ptr<DensityFunction$Base> bake(seed_t seed) const override {
+            return std::make_shared<DensityFunction$BakedShiftedNoise>(this);
         }
 
         virtual nlohmann::json to_json() const override {
@@ -639,7 +765,7 @@ namespace detail {
         }
 
         virtual nlohmann::json to_json() const override {
-            return spline::spline_to_json(this->spline);
+            return {{"type", "spline"}, {"spline", spline::spline_to_json(this->spline)}};
         }
     };
 
@@ -768,9 +894,9 @@ void from_json(const nlohmann::json& j, DensityFunction& v) {
 
 struct NoiseRouter {
     // since 1.21.9
-    std::optional<DensityFunction> preliminary_surface_level;
+    std::optional<DensityFunction> preliminary_surface_level = std::nullopt;
     // before 1.21.9
-    std::optional<DensityFunction> initial_density_without_jaggedness;
+    std::optional<DensityFunction> initial_density_without_jaggedness = std::nullopt;
     DensityFunction final_density;
     DensityFunction barrier;
     DensityFunction fluid_level_floodedness;
@@ -786,6 +912,44 @@ struct NoiseRouter {
     DensityFunction depth;
     DensityFunction ridges;
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NoiseRouter, preliminary_surface_level, initial_density_without_jaggedness, final_density, barrier, fluid_level_floodedness, fluid_level_spread, lava, vein_toggle, vein_ridged, vein_gap, temperature, vegetation, continents, erosion, depth, ridges)
+void to_json(nlohmann::json& j, const NoiseRouter& v) {
+    if (v.preliminary_surface_level.has_value()) j["preliminary_surface_level"] = v.preliminary_surface_level.value();
+    if (v.initial_density_without_jaggedness.has_value()) j["initial_density_without_jaggedness"] = v.initial_density_without_jaggedness.value();
+    j["final_density"] = v.final_density;
+    j["barrier"] = v.barrier;
+    j["fluid_level_floodedness"] = v.fluid_level_floodedness;
+    j["fluid_level_spread"] = v.fluid_level_spread;
+    j["lava"] = v.lava;
+    j["vein_toggle"] = v.vein_toggle;
+    j["vein_ridged"] = v.vein_ridged;
+    j["vein_gap"] = v.vein_gap;
+    j["temperature"] = v.temperature;
+    j["vegetation"] = v.vegetation;
+    j["continents"] = v.continents;
+    j["erosion"] = v.erosion;
+    j["depth"] = v.depth;
+    j["ridges"] = v.ridges;
+}
+void from_json(const nlohmann::json& j, NoiseRouter& v) {
+    if (j.contains("preliminary_surface_level") && !j.at("preliminary_surface_level").is_null())
+        v.preliminary_surface_level = j.at("preliminary_surface_level").get<DensityFunction>();
+    if (j.contains("initial_density_without_jaggedness") && !j.at("initial_density_without_jaggedness").is_null())
+        v.initial_density_without_jaggedness = j.at("initial_density_without_jaggedness").get<DensityFunction>();
+
+    v.final_density = j.at("final_density").get<DensityFunction>();
+    v.barrier = j.at("barrier").get<DensityFunction>();
+    v.fluid_level_floodedness = j.at("fluid_level_floodedness").get<DensityFunction>();
+    v.fluid_level_spread = j.at("fluid_level_spread").get<DensityFunction>();
+    v.lava = j.at("lava").get<DensityFunction>();
+    v.vein_toggle = j.at("vein_toggle").get<DensityFunction>();
+    v.vein_ridged = j.at("vein_ridged").get<DensityFunction>();
+    v.vein_gap = j.at("vein_gap").get<DensityFunction>();
+    v.temperature = j.at("temperature").get<DensityFunction>();
+    v.vegetation = j.at("vegetation").get<DensityFunction>();
+    v.continents = j.at("continents").get<DensityFunction>();
+    v.erosion = j.at("erosion").get<DensityFunction>();
+    v.depth = j.at("depth").get<DensityFunction>();
+    v.ridges = j.at("ridges").get<DensityFunction>();
+}
 
 #endif

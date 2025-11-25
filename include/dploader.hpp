@@ -12,6 +12,7 @@
 #include "types/feature.hpp"
 #include "types/noise.hpp"
 #include "types/preset.hpp"
+#include "types/structure.hpp"
 #include "types/variant.hpp"
 
 /// @brief Loads a registry from the given directory.
@@ -81,12 +82,12 @@ void load_datapack(std::filesystem::path root) {
         load_registry<ConfiguredCarver>(nsid, wgroot / "configured_carver");
         load_registry<ConfiguredFeature>(nsid, wgroot / "configured_feature");
         load_registry<DensityFunction>(nsid, wgroot / "density_function");
-        load_registry<Noise>(nsid, wgroot / "noise");
+        load_registry<NoiseDefinition>(nsid, wgroot / "noise");
         load_registry<NoiseSettings>(nsid, wgroot / "noise_settings");
         load_registry<PlacedFeature>(nsid, wgroot / "placed_feature");
         // processor_list
         // structure
-        // structure_set
+        load_registry<StructureSet>(nsid, wgroot / "structure_set");
         // template_pool
         load_registry<WorldPreset>(nsid, wgroot / "world_preset");
         load_registry<FlatLevelGeneratorPreset>(nsid, wgroot / "flat_level_generator_preset");

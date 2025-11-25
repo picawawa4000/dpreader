@@ -48,6 +48,10 @@ template <typename T> struct Registry {
         log << "}" << std::endl;
     }
 
+    void for_each(const std::function<void(std::pair<std::string, T>&)>& f) {
+        std::for_each(this->map.begin(), this->map.end(), f);
+    }
+
 private:
     Registry<T>() = default;
 
